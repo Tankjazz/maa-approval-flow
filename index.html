@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>簽辦流程查詢 MAA Approval Flow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --green:#22c55e; --green-dark:#16a34a; --ink:#1a2e24; --alert:#b91c1c;
+    /* 自然色系：湖水綠、草原綠、麥田黃、天空藍、岩石灰、陶土橘 */
+    --sign:#f0fdfa; --sign-b:#14b8a6; --sign-t:#0f766e;
+    --approve:#f0fdf4; --approve-b:#22c55e; --approve-t:#15803d;
+    --record:#fafaf9; --record-b:#a8a29e; --record-t:#57534e;
+    --reference:#fffbeb; --reference-b:#f59e0b; --reference-t:#b45309;
+    --notify:#f0f9ff; --notify-b:#38bdf8; --notify-t:#075985;
+    --optional:#fff7ed; --optional-b:#fb923c; --optional-t:#c2410c;
+    --chair:#fff7ed; --chair-b:#f97316; --chair-t:#9a3412;
+    --line:#e3e8e4;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Inter','Noto Sans TC','Microsoft JhengHei',system-ui,sans-serif;background:transparent;color:var(--ink);font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased}
+  .bgvid{position:fixed;inset:0;width:100%;height:100%;z-index:-1;overflow:hidden;background:#eef1f0}
+  .bgvid video{width:100%;height:100%;object-fit:cover}
+  .wrap{max-width:1000px;margin:0 auto;padding:0 24px}
+
+  @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+  /* nav */
+  nav{display:flex;align-items:center;justify-content:space-between;padding:24px 0;animation:fadeIn .8s ease both}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;letter-spacing:-.01em;color:var(--ink)}
+  .brand svg{height:26px;width:auto;flex-shrink:0}
+  .brand small{display:block;font-weight:500;font-size:11px;color:#6b7280;letter-spacing:.02em}
+  #langBar{display:flex;gap:6px}
+  #langBar button{font-family:inherit;font-size:14px;font-weight:500;padding:8px 20px;border-radius:999px;border:1px solid #9ca3af;background:transparent;color:var(--ink);cursor:pointer;transition:.15s}
+  #langBar button:hover{background:rgba(255,255,255,.7)}
+  #langBar button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+  /* hero */
+  .hero{text-align:center;padding:36px 0 10px;max-width:820px;margin:0 auto}
+  .hero h1{font-size:clamp(30px,5vw,46px);font-weight:800;line-height:1.15;letter-spacing:-.02em;color:var(--ink);text-shadow:0 1px 2px rgba(255,255,255,.9),0 0 18px rgba(255,255,255,.7)}
+  .hero h1 .accent{color:var(--green)}
+  .hero h1 .word-group{display:inline-block;opacity:0;animation:fadeUp .6s cubic-bezier(.22,.68,.4,1) forwards}
+  .hero p{font-size:15px;color:#374151;margin-top:14px;opacity:0;animation:fadeUp .6s .8s forwards;text-shadow:0 1px 2px rgba(255,255,255,.9),0 0 12px rgba(255,255,255,.7)}
+
+  /* 直接壓在影片上的文字：加白色光暈保持清晰 */
+  .halo{text-shadow:0 1px 2px rgba(255,255,255,.9),0 0 14px rgba(255,255,255,.75),0 0 28px rgba(255,255,255,.6)}
+  .stepTitle{font-size:20px;font-weight:800;letter-spacing:-.01em;margin:34px 0 14px;display:flex;align-items:center;gap:10px;color:var(--ink);text-shadow:0 1px 2px rgba(255,255,255,.9),0 0 14px rgba(255,255,255,.75)}
+  .stepTitle .n{background:var(--green);color:#fff;border-radius:50%;width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;flex-shrink:0}
+
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+  .bigbtn{font-family:inherit;background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px 22px;font-size:18px;font-weight:700;color:var(--ink);cursor:pointer;text-align:left;transition:.18s;box-shadow:0 1px 2px rgba(16,24,40,.05)}
+  .bigbtn small{display:block;font-weight:400;font-size:13.5px;color:#6b7280;margin-top:6px;line-height:1.5}
+  .bigbtn:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(16,24,40,.09)}
+  .bigbtn.on{border-color:var(--green);box-shadow:0 0 0 4px rgba(34,197,94,.15),0 8px 24px rgba(16,24,40,.07)}
+
+  #search{width:100%;font-family:inherit;font-size:16px;padding:14px 24px;border:1px solid #d1d5db;border-radius:999px;margin-bottom:14px;background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(16,24,40,.05);transition:.15s}
+  #search:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 4px rgba(34,197,94,.15)}
+
+  .itemlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+  .item{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 18px;font-size:16px;font-weight:700;color:var(--ink);cursor:pointer;transition:.15s;box-shadow:0 1px 2px rgba(16,24,40,.05);opacity:0;animation:fadeUp .45s forwards}
+  .item:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(16,24,40,.08)}
+  .item.on{border-color:var(--green);box-shadow:0 0 0 4px rgba(34,197,94,.15)}
+  .item .id{color:#9ca3af;font-size:12.5px;font-weight:500}
+  .item .zh2{display:block;color:#9ca3af;font-size:13px;font-weight:400}
+
+  .tiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:14px}
+  .tier{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;cursor:pointer;text-align:center;transition:.15s;box-shadow:0 1px 2px rgba(16,24,40,.05)}
+  .tier:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(16,24,40,.08)}
+  .tier.on{border-color:var(--green);background:var(--approve);box-shadow:0 0 0 4px rgba(34,197,94,.15)}
+  .tier b{font-size:20px;display:block;letter-spacing:-.01em}
+  .tier span{color:#6b7280;font-size:13px}
+
+  #amtBox{background:#fff;border-radius:20px;padding:22px;border:1px solid var(--line);margin-bottom:6px;box-shadow:0 1px 2px rgba(16,24,40,.05)}
+  #amt{font-family:inherit;font-size:24px;font-weight:700;padding:10px 20px;border:1px solid #d1d5db;border-radius:14px;width:100%;max-width:340px;color:var(--ink)}
+  #amt:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 4px rgba(34,197,94,.15)}
+  #amtWords{font-size:18px;font-weight:800;color:var(--green-dark);margin-top:8px;min-height:26px}
+
+  #caseBox{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px 22px;margin-bottom:14px;display:grid;grid-template-columns:1fr 1fr;gap:14px;box-shadow:0 1px 2px rgba(16,24,40,.05)}
+  #caseBox label{font-size:12.5px;color:#6b7280;font-weight:500;display:block;margin-bottom:3px;text-transform:uppercase;letter-spacing:.04em}
+  #caseBox input{width:100%;font-family:inherit;font-size:16px;padding:9px 14px;border:1px solid #d1d5db;border-radius:12px;color:var(--ink)}
+  #caseBox input:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px rgba(34,197,94,.15)}
+  #caseBox select{width:100%;font-family:inherit;font-size:16px;padding:9px 14px;border:1px solid #d1d5db;border-radius:12px;color:var(--ink);background:#fff}
+  #caseBox select:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px rgba(34,197,94,.15)}
+  .btnRow{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px}
+  .btnRow button{font-family:inherit;font-size:14px;font-weight:500;padding:10px 24px;border-radius:999px;border:none;cursor:pointer;transition:.15s}
+  #printBtn{background:#fff;color:var(--ink);border:1px solid #9ca3af}
+  #printBtn:hover{background:#f3f4f6}
+  #exportBtn{background:var(--green);color:#fff}
+  #exportBtn:hover{background:var(--green-dark)}
+  /* 人員勾選 chips */
+  .pick{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .chip{font-family:inherit;border:1px solid #d1d5db;border-radius:999px;padding:6px 16px;font-size:14px;background:#fff;color:var(--ink);cursor:pointer;font-weight:500;transition:.12s}
+  .chip:hover{border-color:var(--green);transform:translateY(-1px)}
+  .chip.on{background:var(--approve);border-color:var(--green);color:var(--approve-t);font-weight:700}
+  .chip.on::before{content:"✓ "}
+  .chip.none.on{background:var(--record);border-color:var(--record-b);color:var(--record-t)}
+  .step.skip .card{opacity:.55;border-style:dashed}
+  .step.skip .dot{background:#cbd5e1!important}
+
+  .note{background:var(--reference);border:1px solid #fde68a;border-radius:14px;padding:12px 18px;margin:12px 0;font-size:14.5px;color:#854d0e}
+  .chain{display:flex;flex-direction:column}
+  .step{display:flex;align-items:stretch;gap:14px;cursor:pointer}
+  .rail{display:flex;flex-direction:column;align-items:center;width:52px;flex-shrink:0}
+  .dot{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;color:#fff;flex-shrink:0;box-shadow:0 2px 6px rgba(16,24,40,.15)}
+  .line{flex:1;width:4px;background:#d8dee4;min-height:16px;border-radius:2px}
+  .card{flex:1;border-radius:18px;padding:14px 20px;margin-bottom:14px;border:1px solid var(--line);background:#fff;position:relative;box-shadow:0 1px 2px rgba(16,24,40,.05);transition:.15s;opacity:0;animation:fadeUp .45s forwards}
+  .card .role{font-size:19px;font-weight:800;letter-spacing:-.01em}
+  .card .act{font-size:13px;font-weight:700;display:inline-block;padding:3px 14px;border-radius:999px;margin-top:6px}
+  .card .sigline{display:none}
+  .who{font-size:14px;margin-top:8px;color:#374151;background:#f6f8f7;border-radius:12px;padding:7px 14px}
+  .who summary{cursor:pointer;font-weight:700}
+  .who ul{margin:6px 0 2px 22px}
+  .who li{margin:2px 0}
+  .whocols{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px;margin-top:8px}
+  .whocol{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+  .whotitle{font-weight:800;font-size:13.5px;color:var(--ink);border-bottom:1px solid var(--line);padding-bottom:4px;margin-bottom:4px}
+  @media(max-width:560px){.whocols{grid-template-columns:1fr}}
+  .step.done .card{opacity:.45;filter:grayscale(.6)}
+  .step.done .dot::after{content:"✓"}
+  .step.done .dot span{display:none}
+  .step.next .card{border-color:var(--alert);box-shadow:0 0 0 4px rgba(185,28,28,.16),0 8px 24px rgba(16,24,40,.08);animation:fadeUp .45s forwards,pulse 1.8s .5s infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 4px rgba(185,28,28,.13)}50%{box-shadow:0 0 0 8px rgba(185,28,28,.24)}}
+  .nextTag{position:absolute;top:-13px;right:14px;background:var(--alert);color:#fff;font-size:12.5px;font-weight:700;border-radius:999px;padding:3px 14px;box-shadow:0 2px 6px rgba(185,28,28,.35)}
+  #nextBanner{color:#fff;border-radius:20px;padding:18px 24px;font-size:20px;font-weight:800;letter-spacing:-.01em;margin:14px 0;display:none;box-shadow:0 8px 24px rgba(16,24,40,.12)}
+  #nextBanner.show{display:block;animation:fadeUp .45s both}
+  #nextBanner small{display:block;font-size:13.5px;font-weight:400;opacity:.92;margin-top:2px}
+  .returnHint{background:#fff;border:1px dashed #9ca3af;border-radius:14px;padding:9px 16px;margin:0 0 14px 66px;font-size:13.5px;color:#374151;font-weight:500}
+  .legend{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+  .legend span{font-size:12.5px;font-weight:500;padding:4px 14px;border-radius:999px;border:1px solid}
+  .hint{color:#374151;font-size:13.5px;margin-top:6px;text-shadow:0 1px 2px rgba(255,255,255,.9),0 0 12px rgba(255,255,255,.7)}
+  .hidden{display:none}
+  .reveal{animation:fadeUp .5s both}
+  #toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#1a2e24;color:#fff;font-size:15px;font-weight:700;padding:12px 24px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:99;opacity:0;pointer-events:none;transition:.25s;max-width:90vw}
+  #toast.show{opacity:1}
+  footer{text-align:center;color:#4b5563;font-size:12.5px;padding:40px 0 28px;text-shadow:0 1px 2px rgba(255,255,255,.9),0 0 12px rgba(255,255,255,.7)}
+  .brand{text-shadow:0 1px 2px rgba(255,255,255,.9),0 0 12px rgba(255,255,255,.7)}
+  .brand small{text-shadow:none}
+  #printHead{display:none}
+  @media(max-width:600px){.card .role{font-size:17px}#caseBox{grid-template-columns:1fr}.hero h1{font-size:30px}}
+
+  /* ---- print ---- */
+  @page{size:A4 portrait;margin:10mm}
+  @media print{
+    body{background:#fff;font-size:12px;font-family:'Noto Sans TC','Microsoft JhengHei',sans-serif}
+    .bgvid,nav,.hero,#tables,#secItem,#secAmt,#amtBox,.legend,.hint,#nextBanner,#printBtn,footer,
+    .stepTitle,#caseBox{display:none!important}
+    #secFlow{display:block!important}
+    #printHead{display:block;border-bottom:2px solid #000;margin-bottom:8px;padding-bottom:6px}
+    #printHead h2{font-size:18px;text-align:center;margin-bottom:6px}
+    #printHead table{width:100%;border-collapse:collapse;font-size:12px}
+    #printHead td{border:1px solid #333;padding:3px 8px}
+    #printHead td.k{background:#f0f0f0;font-weight:700;width:90px;white-space:nowrap}
+    .step{cursor:default;page-break-inside:avoid;break-inside:avoid}
+    .step.next .card{border-color:#999;box-shadow:none;animation:none}
+    .step.done .card{opacity:1;filter:none}
+    .step.done .dot::after{content:""}
+    .step.done .dot span{display:inline}
+    .nextTag{display:none}
+    .card{border:1px solid #999!important;border-radius:8px;margin-bottom:4px;padding:3px 10px;box-shadow:none;animation:none;opacity:1;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    .card .role{font-size:13px}
+    .card .act{font-size:10.5px;padding:0 8px;margin-top:0}
+    .card .sigline{display:block;margin:0 0 0 auto;font-size:11px;color:#333}
+    div.who{font-size:10.5px;padding:1px 8px;margin-top:0;background:none}
+    details.who{display:none}
+    .pick{display:none}
+    .step.skip{display:none}
+    .dot{width:22px;height:22px;font-size:12px;box-shadow:none}
+    .rail{width:28px}
+    .line{min-height:4px;width:2px}
+    .returnHint{font-size:10.5px;padding:2px 10px;margin:0 0 4px 38px;border-radius:8px}
+    .note{font-size:10.5px;padding:4px 10px;margin:6px 0;border-radius:8px}
+    .stepTitle,#flowId{display:none!important}
+    .chain{margin-top:2px}
+  }
+</style>
+</head>
+<body>
+<div class="bgvid"><video autoplay loop muted playsinline src="bg_video.mp4"></video></div>
+<div class="wrap">
+  <nav>
+    <div class="brand">
+      <svg viewBox="0 0 44 48" fill="none"><path d="m27.6627 4h-15.3253l-12.3374 12.3373v15.3253l12.3374 12.3374h15.3253l12.3373-12.3374v-15.3253zm-13.2049 27.8554-7.90357-7.9036 7.90357-7.9036c2.988-2.988 7.9037-2.988 10.8916 0l7.9036 7.9036-7.9036 7.9036c-2.9879 2.988-7.8072 2.988-10.8916 0z" fill="#22c55e"/></svg>
+      <div>MAA <span data-t="brand"></span><small data-t="brandSub"></small></div>
+    </div>
+    <div id="langBar">
+      <button id="btnZh" class="on">中文</button>
+      <button id="btnEn">English</button>
+    </div>
+  </nav>
+
+  <div class="hero">
+    <h1 id="heroH"></h1>
+    <p data-t="subtitle"></p>
+  </div>
+
+  <div class="stepTitle"><span class="n">1</span><span data-t="q1"></span></div>
+  <div class="cards" id="tables"></div>
+
+  <div id="secItem" class="hidden">
+    <div class="stepTitle"><span class="n">2</span><span data-t="q2"></span></div>
+    <input id="search" type="search">
+    <div class="itemlist" id="items"></div>
+  </div>
+
+  <div id="secAmt" class="hidden">
+    <div class="stepTitle"><span class="n">3</span><span data-t="q3"></span></div>
+    <div id="amtBox">
+      <div style="font-size:13px;color:#6b7280;margin-bottom:8px" id="amtBasis"></div>
+      <input id="amt" type="text" inputmode="numeric">
+      <div id="amtWords"></div>
+      <div class="tiers" id="tiers"></div>
+    </div>
+  </div>
+
+  <div id="secFlow" class="hidden">
+    <div class="stepTitle"><span class="n">✓</span><span data-t="route"></span><span id="flowId" style="font-size:13.5px;color:#9ca3af;font-weight:400"></span></div>
+
+    <div id="printHead">
+      <h2 id="phTitle"></h2>
+      <table>
+        <tr><td class="k" id="phK5"></td><td id="phPlan"></td><td class="k" id="phK6"></td><td id="phRef"></td></tr>
+        <tr><td class="k" id="phK1"></td><td id="phCase"></td><td class="k" id="phK2"></td><td id="phApplicant"></td></tr>
+        <tr><td class="k" id="phK3"></td><td id="phItem"></td><td class="k" id="phK4"></td><td id="phDate"></td></tr>
+      </table>
+    </div>
+
+    <div class="legend" id="legend"></div>
+    <p class="hint" data-t="hint"></p>
+    <div id="nextBanner"></div>
+    <div id="noteBox"></div>
+    <div class="chain" id="flow"></div>
+
+    <div class="stepTitle" id="caseTitle"><span class="n">✎</span><span data-t="caseInfo"></span></div>
+    <div id="caseBox">
+      <div><label data-t="planNo"></label><input id="planNo"></div>
+      <div><label data-t="refNo"></label><input id="refNo"></div>
+      <div><label data-t="caseName"></label><input id="caseName"></div>
+      <div><label data-t="applicant"></label><input id="applicant"></div>
+      <div><label data-t="dept"></label><select id="deptSel"></select></div>
+      <div><label data-t="date"></label><input id="caseDate" type="date"></div>
+      <div><label data-t="speed"></label><select id="speedSel"><option value="速件" selected>速件</option><option value="最速件">最速件</option><option value="一般">一般</option></select></div>
+      <div><label data-t="contract"></label><select id="relSel"><option value=""></option><option value="yes">☑ 是</option><option value="no">☑ 否</option></select></div>
+      <div class="btnRow">
+        <button id="printBtn">🖨️ <span data-t="print"></span></button>
+        <button id="exportBtn">📥 <span data-t="export"></span></button>
+      </div>
+    </div>
+  </div>
+
+  <footer><span data-t="source"></span> · v2026-07-15c</footer>
+</div>
+<div id="toast"></div>
+
+<script src="exceljs.min.js"></script>
+<script src="_data.js"></script>
+<script>
+let lang = "zh";
+const UI = {
+  brand:      {zh:"簽辦流程", en:"Approval Flow"},
+  brandSub:   {zh:"亞新工程顧問", en:"MAA GROUP Consulting Engineers"},
+  subtitle:   {zh:"依《分層負責標準》CSS011（第17版・113/07/02）自動判斷簽核路線。", en:"Routes are generated from Hierarchical Responsibility Standard CSS011 (Ver.17, eff. 2024/07/02)."},
+  q1:         {zh:"你是哪一類主辦？", en:"Which category applies to you?"},
+  q2:         {zh:"要簽辦什麼事？", en:"What do you need approved?"},
+  q3:         {zh:"金額多少？", en:"What is the amount?"},
+  route:      {zh:"簽核路線", en:"Approval Route"},
+  searchPh:   {zh:"🔍 打關鍵字，例如：發包、請款、出差、交際費…", en:"🔍 Type a keyword, e.g. subcontract, invoice, trip…"},
+  amtPh:      {zh:"輸入金額（元）", en:"Enter amount (NT$)"},
+  amtBasis:   {zh:"金額基準：", en:"Amount basis: "},
+  hint:       {zh:"👆 點卡片＝這關簽完了。紅框＝下一個要找的人。", en:"👆 Tap a card when that step is signed. Red frame = who to see next."},
+  nextIs:     {zh:"👉 現在要找：", en:"👉 Next, go to: "},
+  stepOf:     {zh:(a,b)=>`（第 ${a} 關／共 ${b} 關）`, en:(a,b)=>` (step ${a} of ${b})`},
+  action:     {zh:"動作：", en:"Action: "},
+  allDone:    {zh:"🎉 全部跑完，結案！", en:"🎉 All steps completed — case closed!"},
+  returnHint: {zh:"↩️ 核准後：文件先退回主辦單位「1」，再往下傳", en:"↩️ After approval: document returns to originating unit (1) first, then continues"},
+  noResult:   {zh:"找不到，換個關鍵字試試", en:"No match — try another keyword"},
+  caseName:   {zh:"摘要", en:"Summary"},
+  applicant:  {zh:"申請人", en:"Applicant"},
+  date:       {zh:"日期", en:"Date"},
+  item:       {zh:"事項", en:"Subject"},
+  print:      {zh:"列印簽辦單", en:"Print Approval Form"},
+  printTitle: {zh:"亞新工程顧問股份有限公司　簽辦單", en:"MAA GROUP Consulting Engineers — Approval Form"},
+  sig:        {zh:"簽名／日期：", en:"Signature / Date: "},
+  planNo:     {zh:"計畫編號", en:"Plan No."},
+  refNo:      {zh:"參考號碼", en:"Ref. No."},
+  dept:       {zh:"主辦部門", en:"Department"},
+  speed:      {zh:"傳遞速別", en:"Priority"},
+  contract:   {zh:"與合約或服務費相關", en:"Contract / fee related"},
+  export:     {zh:"匯出公文傳遞單", en:"Export Routing Slip"},
+  caseInfo:   {zh:"填寫案件資料、匯出", en:"Case info & export"},
+  deptPh:     {zh:"— 請選擇部門 —", en:"— Select department —"},
+  apRole:     {zh:"協理", en:"Vice President"},
+  vpRole:     {zh:"副總經理", en:"Senior Vice President"},
+  noAp:       {zh:"無協理（直接跳副總）", en:"No VP — skip to SVP"},
+  pickOne:    {zh:"（請點選下方人員）", en:"(pick a person below)"},
+  skipped:    {zh:"已跳過", en:"Skipped"},
+  needDept:   {zh:"請先在上方選擇「主辦部門」", en:"Please select your department first."},
+  needPick:   {zh:"請先在流程卡片上點選協理／副總的人員", en:"Please pick the VP / SVP on the flow cards first."},
+  unmapped:   {zh:"以下單位在傳遞單上沒有對應欄位，請印出後手寫：", en:"No matching row on the slip for: "},
+  exportFail: {zh:"匯出失敗，請重新整理頁面再試一次。", en:"Export failed — refresh the page and try again."},
+  popupBlocked:{zh:"瀏覽器擋下了新視窗，請點網址列的「允許彈出視窗」再試一次。", en:"Pop-up blocked — allow pop-ups for this site and try again."},
+  source:     {zh:"資料來源：亞新工程顧問《分層負責標準》CSS011 第17版", en:"Source: MAA “Hierarchical Responsibility Standard” CSS011 Ver.17"},
+  eq:         {zh:(n)=>`＝ ${n.toLocaleString()} 元（${(n/10000).toLocaleString()} 萬）`, en:(n)=>`= NT$ ${n.toLocaleString()}`}
+};
+const HERO = {
+  zh:[["選事項、",0],["填金額，",0],["馬上知道",0],["找誰簽。",1]],
+  en:[["Pick",0],["the",0],["item.",0],["Enter",0],["the",0],["amount.",0],["Know",1],["who",1],["signs",1],["next.",1]]
+};
+const ACT = {
+  sign:      {zh:"簽核", en:"Review & Sign", emoji:"✍️"},
+  approve:   {zh:"★ 核准（拍板）", en:"★ Final Approval", emoji:"✅"},
+  record:    {zh:"備查", en:"For Record", emoji:"📁"},
+  reference: {zh:"參考意見", en:"For Comments", emoji:"💬"},
+  notify:    {zh:"核准後會知", en:"Notify After Approval", emoji:"📣"},
+  optional:  {zh:"選擇性", en:"Optional", emoji:"❓"},
+  chair:     {zh:"主持會議", en:"Chair the Meeting", emoji:"🎤"},
+  attend:    {zh:"會同出席", en:"Attend", emoji:"👥"}
+};
+const ROLE_EN = {
+  "主辦工程師(工地主任)":"Project Engineer (Site Manager)",
+  "科長":"Section Chief",
+  "部門主管/專案經理":"Department Head / Project Manager",
+  "主管副總經理(協理)":"Senior Vice President (Vice President)",
+  "總經理":"President",
+  "副董事長":"Vice Chairman",
+  "董事長":"Chairman",
+  "企發中心":"Corporate Development Center",
+  "製圖科":"Drafting Section",
+  "資訊中心":"IT Center",
+  "人資科":"HR Section",
+  "行管部":"Administration Department",
+  "法務保險":"Legal & Insurance",
+  "財務部":"Finance Department",
+  "總管理處":"General Administration Group"
+};
+// 經營團隊（官網 2026-07 版：/about/detail.php?dpid=3）
+const NAMES = {
+  "董事長":[{zh:"莫仁維",en:"Richard Moh"}],
+  "副董事長":[{zh:"高宗正",en:"Chung-Cheng Kao"}],
+  "總經理":[{zh:"毛聖生（代理）",en:"Sheng-Shen Mao (Acting)"}],
+  "總管理處":[{zh:"段紹緯 副總",en:"Shaw-Wei Duann, SVP"}],
+  "企發中心":[{zh:"林俊銘 協理",en:"Jiunn-Ming Lin, VP"}],
+};
+function namesHtml(role){
+  const list = NAMES[role];
+  if(!list) return "";
+  if(list.length===1) return `<div class="who">${list[0][lang]}</div>`;
+  const items = list.map(p=>`<li>${p[lang]}</li>`).join("");
+  return `<details class="who"><summary>${lang==="zh"?"依你的群組，點開看名單":"Depends on your group — tap for names"}</summary><ul>${items}</ul></details>`;
+}
+
+/* ===== 協理／副總 名單（row＝公文傳遞單「順序」欄位置） ===== */
+const AP_LIST=[
+  {key:"林松蒼", zh:"林松蒼 資深協理（運輸及土木）", en:"Song-Tsang Lin, Assoc. SVP", row:"F12"},
+  {key:"周忠仁", zh:"周忠仁（大地工程）", en:"Chung-Ren (Danny) Chou", row:"F15"},
+  {key:"呂嘉峰", zh:"呂嘉峰（結構工程）", en:"Chia-Feng Lu", row:"F19"},
+  {key:"林俊銘", zh:"林俊銘（企發中心）", en:"Jiunn-Ming Lin", row:"C20"},
+  {key:"林志宏", zh:"林志宏（工程監理）", en:"Chih Hung Lin", row:"F24"}
+];
+const VP_LIST=[
+  {key:"蘇鼎鈞", zh:"蘇鼎鈞（工程設計群）", en:"Ting-Chiun Su", row:"F11"},
+  {key:"黃士彰", zh:"黃士彰（工程監理群）", en:"Shi-Chang Huang", row:"F23"},
+  {key:"李大行", zh:"李大行（建築及設施群）", en:"Ta-Hsing Lee", row:"F30"},
+  {key:"段紹緯", zh:"段紹緯（總管理處）", en:"Shaw-Wei Duann", row:"C22"},
+  {key:"毛聖生", zh:"毛聖生（執行副總）", en:"Sheng-Shen Mao, EVP", row:"F8"}
+];
+/* 部門 → 傳遞單「順序」欄位置 */
+const DEPTS={
+  "大地工程部":"F16","城鄉發展部":"F17","運輸及土木工程部":"F18",
+  "結構工程一部":"F20","結構工程二部":"F21","機電系統工程部":"F22",
+  "軌道工程部":"F13","高雄航廈專案":"F14",
+  "環境水務部":"F9","環境永續部":"F10",
+  "工務部":"F25","塭仔圳專案":"F26","捷運汐東線專案":"F27","中區辦事處":"F28","南區辦事處":"F29",
+  "工程管理部":"F31","萬大果菜市場專案":"F32",
+  "數位工程發展部":"C16","先進技術中心":"C18"
+};
+/* 部門預設的協理/副總（可再手動改） */
+const DEPT_DEFAULT={
+  "大地工程部":{ap:"周忠仁",vp:"蘇鼎鈞"},
+  "運輸及土木工程部":{ap:"林松蒼",vp:"蘇鼎鈞"},
+  "結構工程一部":{ap:"呂嘉峰",vp:"蘇鼎鈞"},
+  "結構工程二部":{ap:"呂嘉峰",vp:"蘇鼎鈞"},
+  "城鄉發展部":{ap:"none",vp:"蘇鼎鈞"},
+  "軌道工程部":{ap:"none",vp:"蘇鼎鈞"},
+  "高雄航廈專案":{ap:"none",vp:"蘇鼎鈞"},
+  "機電系統工程部":{ap:"none",vp:"蘇鼎鈞"},
+  "工務部":{ap:"林志宏",vp:"黃士彰"},
+  "塭仔圳專案":{ap:"林志宏",vp:"黃士彰"},
+  "捷運汐東線專案":{ap:"林志宏",vp:"黃士彰"},
+  "中區辦事處":{ap:"林志宏",vp:"黃士彰"},
+  "南區辦事處":{ap:"林志宏",vp:"黃士彰"},
+  "工程管理部":{ap:"none",vp:"李大行"},
+  "萬大果菜市場專案":{ap:"none",vp:"李大行"},
+  "環境水務部":{ap:"none",vp:"毛聖生"},
+  "環境永續部":{ap:"none",vp:"毛聖生"}
+};
+/* 其他角色 → 傳遞單「順序」欄位置 */
+const UNIT_ROW={
+  "董事長":"C8","副董事長":"C9","總經理":"C10","財務部":"C14","總管理處":"C23",
+  "法務保險":"C25","行管部":"C28","資訊中心":"C19","製圖科":"C17","人資科":"C27","企發中心":"C21"
+};
+const DEPT_ROLES=["主辦工程師(工地主任)","部門主管/專案經理","科長"];
+const NAME_EN = {
+  "工程計畫分類(A,B)":"Project Classification (A, B)",
+  "工程設計圖說及報告書等計畫成果 A類核定":"Approval of Design Drawings & Reports — Class A",
+  "工程設計圖說及報告書等計畫成果 B類核定":"Approval of Design Drawings & Reports — Class B",
+  "國內工作服務費之建議書及報價單":"Proposal & Quotation — Domestic Services",
+  "海外、與國外公司合作及特殊工作之建議書及報價單":"Proposal & Quotation — Overseas / Joint / Special Work",
+  "服務建議書之製作預算":"Proposal Preparation Budget",
+  "工作合約書草案／辦理工程險、專責險及其保費之核定":"Draft Service Contract / Insurance & Premium Approval",
+  "工作協議書草案":"Draft Service Agreement",
+  "海外工作協議書及合約書草案":"Draft Overseas Agreement & Contract",
+  "工作合約書／協議書簽訂完成後":"After Contract / Agreement Signing",
+  "工作服務費請款":"Service Fee Invoicing",
+  "海外工作服務費請款":"Overseas Service Fee Invoicing",
+  "工作之發包":"Subcontracting of Work",
+  "比(議)價會議":"Price Comparison / Negotiation Meeting",
+  "委外計價撥付簽辦單":"Outsourced Payment Approval Form",
+  "工作計畫人員之分派":"Project Staff Assignment",
+  "工作計畫執行預算核定":"Project Execution Budget Approval",
+  "計畫日報表":"Project Daily Report",
+  "計畫週報表":"Project Weekly Report",
+  "計畫月報表":"Project Monthly Report",
+  "海外、與國外公司合作及特殊計畫月報表":"Monthly Report — Overseas / Joint / Special Projects",
+  "押標金申請":"Bid Bond Application",
+  "結案資料存檔":"Project Closeout Filing",
+  "員工之任用及核薪":"Employment & Salary Approval",
+  "員工申請國內出差":"Domestic Business Trip Application",
+  "員工國內差旅費核支":"Domestic Travel Expense Reimbursement",
+  "員工申請國外出差(工作計畫內)":"Overseas Business Trip Application (Within Project)",
+  "員工國外差旅費核支":"Overseas Travel Expense Reimbursement",
+  "員工考績、晉級":"Performance Appraisal & Promotion",
+  "員工退休、辭職、解聘":"Retirement / Resignation / Dismissal",
+  "員工加班之審查核准":"Overtime Review & Approval",
+  "計程車費、停車費、過路費等報支":"Taxi / Parking / Toll Reimbursement",
+  "公務車輛油料報支":"Company Vehicle Fuel Reimbursement",
+  "員工汽(機)車油料補貼申請":"Car / Motorcycle Fuel Subsidy Application",
+  "服務證明書申請":"Employment Certificate Application",
+  "設備請購及事務性委外服務":"Equipment Purchase & Administrative Outsourcing",
+  "一般公文對外發文(以總經理名義)－經常性公文(A類)":"Outgoing Document in President's Name — Routine (Class A)",
+  "一般公文對外發文(以總經理名義)－經常性公文(B類)":"Outgoing Document in President's Name — Routine (Class B)",
+  "一般公文對外發文(以總經理名義)－涉及合約及有爭議性或問題之公文":"Outgoing Document in President's Name — Contractual / Disputed",
+  "一般公文對外發文(MEMO或書函)":"Outgoing MEMO / Letter",
+  "工務／工管案之工地對外發文(書函)":"Site Outgoing Letters (Construction / Supervision Projects)",
+  "交際費":"Entertainment Expenses",
+  "海外及特殊計畫交際費":"Entertainment Expenses — Overseas / Special Projects",
+  "工地津貼報支":"Site Allowance Reimbursement",
+  "工地週轉金借支申請":"Site Petty Cash Advance Application",
+  "工地週轉金報銷(單一工地)":"Site Petty Cash Reimbursement (per Site)",
+  "參加國外會議、研討會之核准":"Overseas Conference / Seminar Attendance",
+  "參加國內會議、研討會之核准(每人三天以內且金額5,000元以下)":"Domestic Conference / Seminar (≤3 days & ≤NT$5,000)",
+  "參加國內會議、研討會之核准(每人三天以上或金額5,000元以上)":"Domestic Conference / Seminar (>3 days or >NT$5,000)",
+  "申請外匯":"Foreign Exchange Application",
+  "申請使用電腦(開帳號)":"Computer Account Application",
+  "電腦程式交換(MAA GROUP內)":"Software Exchange (Within MAA GROUP)",
+  "電腦程式交換(對外)":"Software Exchange (External)",
+  "員工年終考績晉級":"Year-End Performance Appraisal & Promotion",
+  "員工人事命令":"Personnel Orders",
+  "各項人事規章研擬及修訂":"HR Regulations Drafting & Revision",
+  "員工薪資核算及發放":"Payroll Calculation & Payment",
+  "規章辦法及其他公佈事項":"Regulations & Announcements",
+  "設備請購及事務性委外服務費":"Equipment Purchase & Administrative Outsourcing Fee",
+  "以總經理名義對外有爭議性之公文(加註：本案依分層負責規定授權業務主管決行)":"Disputed Outgoing Document in President's Name (delegated per this Standard)",
+  "經常性公文(加註：本案依分層負責規定授權業務主管決行)":"Routine Document (delegated per this Standard)",
+  "一般公文(MEMO或書函)對外發文":"Outgoing MEMO / Letter",
+  "郵局購買郵資證明單":"Postage Certificate Purchase",
+  "參加國外會議研討會之核准":"Overseas Conference / Seminar Attendance",
+  "參加國內會議研討會之核准(每人三天以內且金額5,000元以內)":"Domestic Conference / Seminar (≤3 days & ≤NT$5,000)",
+  "參加國內會議研討會之核准(每人三天以上或金額5,000元以上)":"Domestic Conference / Seminar (>3 days or >NT$5,000)",
+  "影印／晒圖":"Photocopying / Blueprinting"
+};
+const BASIS_EN = {"服務費":"Service fee","製作預算":"Preparation budget","發包金額":"Subcontract amount","工作發包金額":"Subcontract amount","合約金額":"Contract amount","金額":"Amount","每次金額":"Amount per occasion","單一工地金額":"Amount per site"};
+const NOTE_EN = {
+  "註❶":"Note ❶: Contracts, agreements, contract changes, dispute claims, proposals and quotations must be approved by the President and the Chairman before formal submission to external parties.",
+  "有圖才會製圖科":"Drafting Section is involved only when drawings are included.",
+  "核准後先發文再核備":"After approval, the document is issued first, then filed for record.",
+  "每月分上/下各半月集卷整合送回部門經理、主管副總(協理)核備後存檔":"Compiled semi-monthly and returned to the Department Manager and Supervising VP for record and filing."
+};
+const NOTE_ZH = {"註❶":"註❶：合約書、協議書、契約變更、爭議求償、建議書及報價單等文件，需經總經理及董事長核准後，才可正式對外提送。"};
+const TABLES = [
+  {key:"表一", zh:"🏗️ 工程事務", zsub:"計畫、建議書、合約、發包、預算、請款（主辦工程師）", en:"🏗️ Engineering Affairs", esub:"Plans, proposals, contracts, subcontracting, budgets, invoicing (Project Engineer)"},
+  {key:"表二", zh:"🧾 工程部門的行政事務", zsub:"出差、加班、請購、交際費、發文（工程部門）", en:"🧾 Admin Affairs — Engineering Depts", esub:"Trips, overtime, purchasing, entertainment, documents"},
+  {key:"表三", zh:"🏢 行政部門的事務", zsub:"同類行政事項，由科長起案", en:"🏢 Administrative Departments", esub:"Same admin matters, initiated by Section Chief"}
+];
+const TKEY_EN = {"表一":"Table 1","表二":"Table 2","表三":"Table 3"};
+
+let curTable=null, curGroup=null, curItem=null, doneUpto=0;
+let selAp=null, selVp=null, curSteps=[];
+const EMBEDDED = (()=>{try{return window.self!==window.top}catch(e){return true}})();
+let toastTimer=null;
+function toast(msg){
+  const el=document.getElementById("toast");
+  el.textContent=msg; el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>el.classList.remove("show"),4000);
+}
+
+const t = k => UI[k][lang];
+const roleName = r => lang==="zh" ? r : (ROLE_EN[r]||r);
+const itemName = n => lang==="zh" ? n : (NAME_EN[n]||n);
+const actLabel = a => ACT[a][lang];
+
+function setLang(l){
+  lang=l;
+  document.getElementById("btnZh").classList.toggle("on",l==="zh");
+  document.getElementById("btnEn").classList.toggle("on",l==="en");
+  document.documentElement.lang = l==="zh"?"zh-Hant":"en";
+  renderStatic();
+  renderTables();
+  if(curTable) renderItems(document.getElementById("search").value.trim());
+  if(curGroup && !document.getElementById("secAmt").classList.contains("hidden")) renderTiers(true);
+  if(curItem && !document.getElementById("secFlow").classList.contains("hidden")) renderFlow(true);
+}
+function renderHero(){
+  const h=document.getElementById("heroH");
+  h.innerHTML="";
+  HERO[lang].forEach(([w,acc],i)=>{
+    const s=document.createElement("span");
+    s.className="word-group"+(acc?" accent":"");
+    s.textContent=w;
+    s.style.animationDelay=(0.2+i*0.15)+"s";
+    h.appendChild(s);
+    if(lang==="en") h.appendChild(document.createTextNode(" "));
+    if(lang==="zh"&&i===1) h.appendChild(document.createElement("br"));
+    if(lang==="en"&&w==="amount.") h.appendChild(document.createElement("br"));
+  });
+}
+function renderStatic(){
+  document.querySelectorAll("[data-t]").forEach(el=>{ el.textContent = t(el.dataset.t); });
+  document.getElementById("search").placeholder = t("searchPh");
+  document.getElementById("amt").placeholder = t("amtPh");
+  document.title = lang==="zh" ? "簽辦流程查詢" : "MAA Approval Flow Finder";
+  renderHero();
+  renderDeptSel();
+  const LG=[["sign","--sign"],["approve","--approve"],["reference","--reference"],["notify","--notify"],["record","--record"],["optional","--optional"]];
+  document.getElementById("legend").innerHTML = LG.map(([a,v])=>
+    `<span style="background:var(${v});border-color:var(${v}-b);color:var(${v}-t)">${ACT[a][lang]}</span>`).join("");
+}
+
+function groups(tk){
+  const m = new Map();
+  DATA.items.filter(i=>i.table===tk).forEach(i=>{
+    if(!m.has(i.name)) m.set(i.name, []);
+    m.get(i.name).push(i);
+  });
+  return [...m.entries()].map(([name,list])=>({name,list}));
+}
+function fmtWan(n){
+  if(n==null) return "";
+  if(lang==="en") return "NT$ "+n.toLocaleString();
+  if(n>=10000) return (n/10000)%1===0 ? (n/10000)+"萬" : (n/10000).toFixed(1)+"萬";
+  return n.toLocaleString();
+}
+function tierLabel(i){
+  const lo=i.amount_min, hi=i.amount_max;
+  if(lang==="en"){
+    if(lo===0||lo==null) return "≤ "+fmtWan(hi);
+    if(hi==null) return "≥ "+fmtWan(lo);
+    return fmtWan(lo)+" – "+fmtWan(hi);
+  }
+  if(lo===0||lo==null) return fmtWan(hi)+" 以下";
+  if(hi==null) return fmtWan(lo)+" 以上";
+  return fmtWan(lo)+" ～ "+fmtWan(hi);
+}
+
+// step 1
+const elTables=document.getElementById("tables");
+function renderTables(){
+  elTables.innerHTML="";
+  TABLES.forEach(tb=>{
+    const b=document.createElement("button");
+    b.className="bigbtn"+(curTable===tb.key?" on":"");
+    b.innerHTML=(lang==="zh"?tb.zh:tb.en)+`<small>${lang==="zh"?tb.zsub:tb.esub}</small>`;
+    b.onclick=()=>{
+      curTable=tb.key; curGroup=null; curItem=null;
+      [...elTables.children].forEach(c=>c.classList.remove("on"));
+      b.classList.add("on");
+      renderItems("");
+      show("secItem",true); show("secAmt",false); show("secFlow",false);
+      document.getElementById("search").value="";
+      document.getElementById("secItem").scrollIntoView({behavior:"smooth"});
+    };
+    elTables.appendChild(b);
+  });
+}
+
+// step 2
+const elItems=document.getElementById("items");
+document.getElementById("search").addEventListener("input",e=>renderItems(e.target.value.trim()));
+function renderItems(q){
+  elItems.innerHTML="";
+  let idx=0;
+  groups(curTable).filter(g=>{
+    if(!q) return true;
+    const en=(NAME_EN[g.name]||"").toLowerCase();
+    return g.name.includes(q) || en.includes(q.toLowerCase());
+  }).forEach(g=>{
+    const d=document.createElement("div");
+    d.className="item"+(curGroup&&curGroup.name===g.name?" on":"");
+    d.style.animationDelay=(Math.min(idx,20)*0.03)+"s"; idx++;
+    d.innerHTML=`${itemName(g.name)} <span class="id">${g.list.map(i=>i.id).join("、")}</span>`+
+      (lang==="en"?`<span class="zh2">${g.name}</span>`:"");
+    d.onclick=()=>{
+      [...elItems.children].forEach(c=>c.classList.remove("on"));
+      d.classList.add("on");
+      curGroup=g;
+      if(g.list.length===1){
+        curItem=g.list[0]; show("secAmt",false); renderFlow();
+      }else{
+        curItem=null;
+        renderTiers(); show("secAmt",true); show("secFlow",false);
+        document.getElementById("secAmt").scrollIntoView({behavior:"smooth"});
+      }
+    };
+    elItems.appendChild(d);
+  });
+  if(!elItems.children.length) elItems.innerHTML=`<div style="color:#9ca3af">${t("noResult")}</div>`;
+}
+
+// step 3
+const elTiers=document.getElementById("tiers");
+const elAmt=document.getElementById("amt");
+function renderTiers(keep){
+  const basis=curGroup.list[0].amount_basis||"金額";
+  document.getElementById("amtBasis").textContent=t("amtBasis")+(lang==="zh"?basis:(BASIS_EN[basis]||basis));
+  if(!keep){ elAmt.value=""; document.getElementById("amtWords").textContent=""; }
+  elTiers.innerHTML="";
+  curGroup.list.forEach(i=>{
+    const d=document.createElement("div");
+    d.className="tier"+(curItem===i?" on":"");
+    d.innerHTML=`<b>${tierLabel(i)}</b><span>${lang==="zh"?"項次":"Item"} ${i.id}</span>`;
+    d.onclick=()=>pickTier(i);
+    elTiers.appendChild(d);
+  });
+}
+function pickTier(i){
+  curItem=i;
+  [...elTiers.children].forEach((c,idx)=>c.classList.toggle("on",curGroup.list[idx]===i));
+  renderFlow();
+}
+elAmt.addEventListener("input",()=>{
+  const raw=elAmt.value.replace(/[,，\s萬]/g,"");
+  let n=parseFloat(raw);
+  if(elAmt.value.includes("萬")) n=n*10000;
+  const w=document.getElementById("amtWords");
+  if(isNaN(n)){w.textContent="";return;}
+  w.textContent=UI.eq[lang](n);
+  const hit=curGroup.list.find(i=>{
+    const lo=i.amount_min??0, hi=i.amount_max??Infinity;
+    return n>=lo && n<hi;
+  });
+  if(hit) pickTier(hit);
+});
+
+// flow
+function buildSteps(){
+  const out=[];
+  curItem.steps.forEach(s=>{
+    if(s.role==="主管副總經理(協理)"){
+      out.push({pick:"ap", action:(s.action==="approve"?"sign":s.action)});
+      out.push({pick:"vp", action:s.action});
+    }else out.push({role:s.role, action:s.action});
+  });
+  out.forEach(s=>{ if(s.pick==="ap" && selAp==="none") s.skipped=true; });
+  let n=0;
+  out.forEach(s=>{ s.num = s.skipped ? null : ++n; });
+  return out;
+}
+function pickPerson(kind,key){
+  return (kind==="ap"?AP_LIST:VP_LIST).find(p=>p.key===key)||null;
+}
+function stepRoleDisp(s){
+  if(s.pick==="ap"){
+    if(selAp==="none") return t("apRole")+"（"+t("skipped")+"）";
+    const p=pickPerson("ap",selAp);
+    return t("apRole")+(p?"："+p[lang]:" "+t("pickOne"));
+  }
+  if(s.pick==="vp"){
+    const p=pickPerson("vp",selVp);
+    return t("vpRole")+(p?"："+p[lang]:" "+t("pickOne"));
+  }
+  return roleName(s.role);
+}
+function chipsHtml(s){
+  if(!s.pick) return "";
+  if(s.pick==="ap"){
+    const chips=AP_LIST.map(p=>`<button class="chip${selAp===p.key?" on":""}" data-kind="ap" data-key="${p.key}">${p[lang]}</button>`).join("");
+    return `<div class="pick">${chips}<button class="chip none${selAp==="none"?" on":""}" data-kind="ap" data-key="none">${t("noAp")}</button></div>`;
+  }
+  const chips=VP_LIST.map(p=>`<button class="chip${selVp===p.key?" on":""}" data-kind="vp" data-key="${p.key}">${p[lang]}</button>`).join("");
+  return `<div class="pick">${chips}</div>`;
+}
+function onChip(kind,key,stepIdx){
+  if(kind==="ap") selAp=key; else selVp=key;
+  const atThis = (doneUpto===stepIdx);
+  renderFlow(true);
+  if(atThis) doneUpto=Math.min(stepIdx+1,curSteps.length);
+  paint();
+}
+function renderFlow(keepProgress){
+  if(!keepProgress){
+    doneUpto=0;
+    const d=DEPT_DEFAULT[document.getElementById("deptSel").value];
+    selAp = d? d.ap : null;
+    selVp = d? d.vp : null;
+  }
+  curSteps=buildSteps();
+  const el=document.getElementById("flow");
+  const tkey = lang==="zh"?curItem.table:TKEY_EN[curItem.table];
+  document.getElementById("flowId").textContent=`（${tkey} ${lang==="zh"?"項次":"Item"} ${curItem.id}：${itemName(curItem.name)}${curItem.amount_basis?"・"+tierLabel(curItem):""}）`;
+  const nb=document.getElementById("noteBox");
+  nb.innerHTML="";
+  if(curItem.note){
+    const note = lang==="zh" ? (NOTE_ZH[curItem.note]||curItem.note) : (NOTE_EN[curItem.note]||curItem.note);
+    nb.innerHTML=`<div class="note">📌 ${note}</div>`;
+  }
+  el.innerHTML="";
+  const approveIdx=curSteps.findIndex(s=>s.action==="approve");
+  curSteps.forEach((s,idx)=>{
+    const stepEl=document.createElement("div");
+    stepEl.className="step"+(s.skipped?" skip":"");
+    stepEl.innerHTML=`
+      <div class="rail">
+        <div class="dot" style="background:var(--${cssKey(s.action)}-b)"><span>${s.num??"–"}</span></div>
+        ${idx<curSteps.length-1?'<div class="line"></div>':""}
+      </div>
+      <div class="card" style="animation-delay:${idx*0.06}s">
+        <div class="role" style="color:var(--${cssKey(s.action)}-t)">${stepRoleDisp(s)}</div>
+        <div class="act" style="background:var(--${cssKey(s.action)});color:var(--${cssKey(s.action)}-t);border:1px solid var(--${cssKey(s.action)}-b)">${s.skipped?t("skipped"):actLabel(s.action)}</div>
+        ${chipsHtml(s)}
+        ${s.pick?"":namesHtml(s.role)}
+        <div class="sigline">${t("sig")}＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿</div>
+      </div>`;
+    stepEl.onclick=(e)=>{
+      const chip=e.target.closest(".chip");
+      if(chip){ onChip(chip.dataset.kind,chip.dataset.key,idx); return; }
+      if(e.target.closest(".who")||s.skipped) return;
+      doneUpto = (doneUpto===idx+1)? idx : idx+1;
+      paint();
+    };
+    el.appendChild(stepEl);
+    if(idx===approveIdx && idx<curSteps.length-1){
+      const h=document.createElement("div");
+      h.className="returnHint";
+      h.textContent=t("returnHint");
+      el.appendChild(h);
+    }
+  });
+  if(!document.getElementById("caseDate").value)
+    document.getElementById("caseDate").value=new Date().toISOString().slice(0,10);
+  paint();
+  updatePrintHead();
+  show("secFlow",true);
+  if(!keepProgress) document.getElementById("secFlow").scrollIntoView({behavior:"smooth"});
+}
+function cssKey(a){ return a==="attend"?"chair":a; }
+function paint(){
+  while(doneUpto<curSteps.length && curSteps[doneUpto].skipped) doneUpto++;
+  const steps=[...document.querySelectorAll("#flow .step")];
+  steps.forEach((s,idx)=>{
+    s.classList.toggle("done", idx<doneUpto && !curSteps[idx].skipped);
+    s.classList.toggle("next", idx===doneUpto);
+    const old=s.querySelector(".nextTag"); if(old) old.remove();
+    if(idx===doneUpto){
+      const tag=document.createElement("div");
+      tag.className="nextTag"; tag.textContent=lang==="zh"?"⬅ 下一個找他":"⬅ Go here next";
+      s.querySelector(".card").appendChild(tag);
+    }
+  });
+  const banner=document.getElementById("nextBanner");
+  const total=curSteps.filter(s=>!s.skipped).length;
+  if(doneUpto>=curSteps.length){
+    banner.className="show"; banner.style.background="var(--green)";
+    banner.innerHTML=t("allDone");
+  }else{
+    const s=curSteps[doneUpto];
+    banner.className="show"; banner.style.background="var(--alert)";
+    banner.innerHTML=`${t("nextIs")}${stepRoleDisp(s)}<small>${t("action")}${actLabel(s.action)}${UI.stepOf[lang](s.num,total)}</small>`;
+  }
+}
+function updatePrintHead(){
+  document.getElementById("phTitle").textContent=t("printTitle");
+  document.getElementById("phK1").textContent=t("caseName");
+  document.getElementById("phK2").textContent=t("applicant");
+  document.getElementById("phK3").textContent=t("item");
+  document.getElementById("phK4").textContent=t("date");
+  document.getElementById("phK5").textContent=t("planNo");
+  document.getElementById("phK6").textContent=t("refNo");
+  document.getElementById("phPlan").textContent=document.getElementById("planNo").value||"";
+  document.getElementById("phRef").textContent=document.getElementById("refNo").value||"";
+  document.getElementById("phCase").textContent=document.getElementById("caseName").value||"";
+  document.getElementById("phApplicant").textContent=document.getElementById("applicant").value||"";
+  document.getElementById("phDate").textContent=document.getElementById("caseDate").value||"";
+  if(curItem){
+    const tkey = lang==="zh"?curItem.table:TKEY_EN[curItem.table];
+    document.getElementById("phItem").textContent=`${tkey} ${curItem.id}　${itemName(curItem.name)}${curItem.amount_basis?"（"+tierLabel(curItem)+"）":""}`;
+  }
+}
+["caseName","applicant","caseDate","planNo","refNo"].forEach(id=>
+  document.getElementById(id).addEventListener("input",updatePrintHead));
+window.addEventListener("beforeprint",updatePrintHead);
+document.getElementById("btnZh").addEventListener("click",()=>setLang("zh"));
+document.getElementById("btnEn").addEventListener("click",()=>setLang("en"));
+document.getElementById("printBtn").addEventListener("click",doPrint);
+document.getElementById("exportBtn").addEventListener("click",()=>exportXlsx());
+
+// 部門下拉選單
+function renderDeptSel(){
+  const sel=document.getElementById("deptSel");
+  const cur=sel.value;
+  sel.innerHTML=`<option value="">${t("deptPh")}</option>`+
+    Object.keys(DEPTS).map(d=>`<option value="${d}"${d===cur?" selected":""}>${d}</option>`).join("");
+}
+document.getElementById("deptSel").addEventListener("change",()=>{
+  const d=DEPT_DEFAULT[document.getElementById("deptSel").value];
+  if(d){ selAp=d.ap; selVp=d.vp; }
+  if(curItem && !document.getElementById("secFlow").classList.contains("hidden")){
+    const keep=doneUpto; renderFlow(true); doneUpto=keep; paint();
+  }
+});
+
+// 匯出公文傳遞單 Excel
+async function exportXlsx(){
+  if(!curItem) return;
+  const dept=document.getElementById("deptSel").value;
+  const usesDept=curSteps.some(s=>DEPT_ROLES.includes(s.role));
+  if(usesDept && !dept){ toast(t("needDept")); return; }
+  const hasPick=curSteps.some(s=>s.pick);
+  if(hasPick && (selAp==null || (selAp!=="none"&&!pickPerson("ap",selAp)) || !pickPerson("vp",selVp))){
+    toast(t("needPick")); return;
+  }
+  // 沙箱環境：趁使用者點擊的當下先同步開好分頁（此時開視窗不會被擋），之後再導向檔案
+  let w=null;
+  if(EMBEDDED){
+    w=window.open("","_blank");
+    if(!w){ toast(t("popupBlocked")); return; }
+    try{ w.document.write('<meta charset="utf-8"><body style="font-family:sans-serif;padding:2em">📥 產生檔案中…下載完成後可關閉此分頁。<br>Generating file… you can close this tab after the download starts.</body>'); }catch(e){}
+  }
+  try{
+    const v=id=>document.getElementById(id).value||"";
+    const wb=new ExcelJS.Workbook();
+    const ws=wb.addWorksheet("公文傳遞單",{pageSetup:{paperSize:9,orientation:"portrait",fitToPage:true,fitToWidth:1,fitToHeight:1,margins:{left:.5,right:.5,top:.6,bottom:.6,header:.3,footer:.3}}});
+    const F={name:"標楷體",size:12}, FB={name:"標楷體",size:12,bold:true};
+    ws.columns=[{width:20.7},{width:6.4},{width:6.4},{width:20.7},{width:6.4},{width:6.4},{width:4.4}];
+    const H={1:24,2:24,3:24,4:24,5:24,6:24,7:21.9,37:24,38:21.9,39:21.9};
+    for(let r=1;r<=39;r++) ws.getRow(r).height=H[r]||21;
+    ["A1:C1","D1:E1","F1:G1","A2:C2","D2:E2","F2:G2","A3:D3","E3:G3","A4:D4","E4:G4","A5:D5","F5:G5","A6:G6","G7:G36","A37:G37","A38:G38","A39:G39"].forEach(m=>ws.mergeCells(m));
+    const put=(addr,val,font,align)=>{const c=ws.getCell(addr);c.value=val;c.font=font||FB;c.alignment=align||{horizontal:"left",vertical:"middle"};};
+    // 表頭
+    const d=v("caseDate")?new Date(v("caseDate")):new Date();
+    const sp=v("speedSel"), rel=v("relSel");
+    put("A1","計畫編號："+v("planNo"));
+    put("D1","☐ 已建檔"); put("F1","☐ 未建檔");
+    put("A2","傳遞速別："+(sp==="最速件"?"☑":"☐")+" 最速件");
+    put("D2",(sp==="速件"?"☑":"☐")+" 速　件");
+    put("F2",(sp==="一般"?"☑":"☐")+" 一　般");
+    put("A3","參考號碼："+v("refNo"));
+    put("E3",`日　期：${d.getFullYear()-1911}/${String(d.getMonth()+1).padStart(2,"0")}/${String(d.getDate()).padStart(2,"0")}`);
+    put("A4",String(d.getFullYear()-1911));
+    put("E4","發　文：");
+    put("A5","※與合約或服務費用相關");
+    put("E5",(rel==="yes"?"☑":"☐")+" 是"); put("F5",(rel==="no"?"☑":"☐")+" 否");
+    put("A6","摘要："+v("caseName")+(v("applicant")?`　（申請人：${v("applicant")}）`:""));
+    // 本文表格：單位清單
+    const LEFT={8:"董事長",9:"副董事長",10:"代理總經理",11:"執行副總經理",12:"技術長",13:"總經理室",14:"財務部",15:"會計室",16:"數位工程發展部",17:"工程製圖科",18:"先進技術中心",19:"資訊中心",20:"林協理俊銘",21:"企業發展中心",22:"段副總紹緯",23:"總管理處",24:"稽核中心",25:"法務保險",26:"成本中心",27:"人力資源中心",28:"行政管理部",29:"庶務科",30:"文書科",31:"圖書室",34:"發　　文",35:"收　　文",36:"存　　檔"};
+    const RIGHT={8:"執行副總 毛聖生",9:"環境水務部",10:"環境永續部",11:"副總 蘇鼎鈞",12:"(運輸及土木工程部)資深協理 林松蒼",13:"軌道工程部",14:"高雄航廈專案",15:"(大地工程部)協理 周忠仁",16:"大地工程部",17:"城鄉發展部",18:"運輸及土木工程部",19:"(結構工程部)協理 呂嘉峰",20:"結構工程一部",21:"結構工程二部",22:"機電系統工程部",23:"副總 黃士彰",24:"協理 林志宏",25:"工務部",26:"塭仔圳專案",27:"捷運汐東線專案",28:"中區辦事處",29:"南區辦事處",30:"李副總大行",31:"工程管理部",32:"萬大果菜市場專案"};
+    const thin={style:"thin"};
+    const box={top:thin,left:thin,bottom:thin,right:thin};
+    const unitAlign={horizontal:"distributed",vertical:"middle"};
+    const ctr={horizontal:"center",vertical:"middle"};
+    for(let r=7;r<=36;r++){
+      for(let col=1;col<=7;col++){
+        const c=ws.getRow(r).getCell(col);
+        c.border=box;
+        c.font=(col===1||col===4)?FB:F;
+        c.alignment=(col===1||col===4)?unitAlign:ctr;
+      }
+    }
+    put("A7","單　　　位",FB,ctr); put("B7","傳遞",FB,ctr); put("C7","順序",FB,ctr);
+    put("D7","單　　　位",FB,ctr); put("E7","傳遞",FB,ctr); put("F7","順序",FB,ctr);
+    Object.entries(LEFT).forEach(([r,name])=>{const c=ws.getCell("A"+r);c.value=name;if(name.length>=9)c.font={name:"標楷體",size:10,bold:true};});
+    Object.entries(RIGHT).forEach(([r,name])=>{const c=ws.getCell("D"+r);c.value=name;if(name.length>=9)c.font={name:"標楷體",size:10,bold:true};});
+    // 表尾
+    put("A37","預定完成日期：　　　　年　　　月　　　日　　　時");
+    put("A38","※使用「文件審查單」請依「分層負責核准流程表」");
+    put("A39","　(CSS011)分層負責標準填寫流程先後順序");
+    // 傳遞單編號：同一單位的連續關卡（主辦＋部門主管）合併成一個號碼，之後連續往下編
+    // 數字填在「傳遞」欄（順序欄留白，給收發人員用）
+    const seq=[], unmapped=[];
+    curSteps.forEach(s=>{
+      if(s.skipped) return;
+      let addr;
+      if(s.pick==="ap"){ addr=pickPerson("ap",selAp).row; }
+      else if(s.pick==="vp"){ addr=pickPerson("vp",selVp).row; }
+      else if(DEPT_ROLES.includes(s.role)){ addr=DEPTS[dept]; }
+      else{ addr=UNIT_ROW[s.role]; }
+      if(!addr){ unmapped.push(s.pick?t(s.pick==="ap"?"apRole":"vpRole"):roleName(s.role)); return; }
+      if(seq.length && seq[seq.length-1]===addr) return; // 同單位合併
+      seq.push(addr);
+    });
+    seq.forEach((addr,i)=>{
+      const passCell = addr[0]==="C" ? "B"+addr.slice(1) : "E"+addr.slice(1); // 順序欄→左移一格＝傳遞欄
+      ws.getCell(passCell).value=i+1;
+    });
+    const buf=await wb.xlsx.writeBuffer();
+    const blob=new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+    const fname=`公文傳遞單_${v("planNo")||v("caseName")||curItem.id}.xlsx`;
+    const url=URL.createObjectURL(blob);
+    // 顯示手動下載連結（自動下載被瀏覽器擋下時的保險）
+    let dl=document.getElementById("dlLink");
+    if(!dl){
+      dl=document.createElement("a");
+      dl.id="dlLink";
+      dl.style.cssText="grid-column:1/-1;justify-self:end;font-size:15px;font-weight:700;color:var(--green-dark);text-decoration:underline;cursor:pointer";
+      document.getElementById("caseBox").appendChild(dl);
+    }
+    dl.href=url; dl.download=fname;
+    dl.textContent=(lang==="zh"?"⬇️ 已產生：":"⬇️ Ready: ")+fname+(lang==="zh"?"（若未自動下載，點這裡）":" (tap if it didn't auto-download)");
+    dl.onclick=(e)=>{ if(EMBEDDED){ e.preventDefault(); const w2=window.open(url,"_blank"); if(!w2) toast(t("popupBlocked")); } };
+    if(EMBEDDED && w){
+      // 在新分頁（正常環境）裡建立下載連結並自動點擊
+      try{
+        const wurl=(w.URL||window.URL).createObjectURL(blob);
+        w.document.body.innerHTML='<div style="font-family:sans-serif;padding:2em;font-size:18px">📥 <a id="d" style="font-size:20px;font-weight:700">'+fname+'</a><p style="color:#666;font-size:14px">若沒有自動下載，請點上面的檔名。下載後可關閉此分頁。<br>If the download didn\'t start, tap the filename above.</p></div>';
+        const a2=w.document.getElementById("d");
+        a2.href=wurl; a2.download=fname;
+        setTimeout(()=>{ try{a2.click();}catch(e){} },100);
+      }catch(e){
+        w.location.href=url;
+      }
+    }else{
+      const a=document.createElement("a");
+      a.href=url; a.download=fname;
+      document.body.appendChild(a); a.click(); a.remove();
+    }
+    if(unmapped.length) toast(t("unmapped")+unmapped.join("、"));
+  }catch(err){
+    if(w){ try{w.close();}catch(e){} }
+    toast(t("exportFail"));
+  }
+}
+
+// 列印：沙箱環境改開新視窗印（新視窗不受沙箱限制）
+function printDoc(){
+  const v=id=>document.getElementById(id).value||"";
+  const total=curSteps.filter(s=>!s.skipped).length;
+  const rows=curSteps.filter(s=>!s.skipped).map(s=>{
+    let who="";
+    if(s.pick==="ap"){const p=pickPerson("ap",selAp); who=p?p[lang]:"";}
+    else if(s.pick==="vp"){const p=pickPerson("vp",selVp); who=p?p[lang]:"";}
+    else{const n=NAMES[s.role]; if(n&&n.length===1) who=n[0][lang];}
+    const role=s.pick==="ap"?t("apRole"):s.pick==="vp"?t("vpRole"):roleName(s.role);
+    return `<tr><td class="c">${s.num}</td><td>${role}${who?"　"+who:""}</td><td class="c">${s.skipped?t("skipped"):actLabel(s.action).replace("★ ","★")}</td><td class="sig"></td></tr>`;
+  }).join("");
+  const note=curItem.note?(lang==="zh"?(NOTE_ZH[curItem.note]||curItem.note):(NOTE_EN[curItem.note]||curItem.note)):"";
+  const tkey=lang==="zh"?curItem.table:TKEY_EN[curItem.table];
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${t("printTitle")}</title><style>
+    @page{size:A4 portrait;margin:14mm}
+    body{font-family:"標楷體","Noto Sans TC","Microsoft JhengHei",serif;color:#000;font-size:14px;margin:0}
+    h1{font-size:20px;text-align:center;margin:0 0 10px;letter-spacing:.2em}
+    table{width:100%;border-collapse:collapse;margin-bottom:10px}
+    td,th{border:1px solid #333;padding:6px 10px;font-size:13.5px}
+    td.k{background:#f0f0f0;font-weight:700;width:90px;white-space:nowrap}
+    th{background:#e8e8e8}
+    td.c{text-align:center;width:60px}
+    td.sig{width:180px}
+    .note{border:1px dashed #666;padding:6px 10px;font-size:12px;margin-bottom:8px}
+    .foot{font-size:11px;color:#444;margin-top:8px}
+  </style></head><body>
+    <h1>${t("printTitle")}</h1>
+    <table>
+      <tr><td class="k">${t("planNo")}</td><td>${v("planNo")}</td><td class="k">${t("refNo")}</td><td>${v("refNo")}</td></tr>
+      <tr><td class="k">${t("caseName")}</td><td>${v("caseName")}</td><td class="k">${t("applicant")}</td><td>${v("applicant")}</td></tr>
+      <tr><td class="k">${t("item")}</td><td>${tkey} ${curItem.id}　${itemName(curItem.name)}${curItem.amount_basis?"（"+tierLabel(curItem)+"）":""}</td><td class="k">${t("date")}</td><td>${v("caseDate")}</td></tr>
+    </table>
+    ${note?`<div class="note">📌 ${note}</div>`:""}
+    <table>
+      <tr><th style="width:60px">${lang==="zh"?"順序":"No."}</th><th>${lang==="zh"?"單位／主管":"Unit / Manager"}</th><th style="width:120px">${lang==="zh"?"動作":"Action"}</th><th style="width:180px">${t("sig").replace("：","").replace(": ","")}</th></tr>
+      ${rows}
+    </table>
+    <div class="foot">${t("source")}　共 ${total} ${lang==="zh"?"關":"steps"}</div>
+  </body></html>`;
+}
+function doPrint(){
+  if(!curItem){ return; }
+  updatePrintHead();
+  if(EMBEDDED){
+    const w=window.open("","_blank");
+    if(!w){ toast(t("popupBlocked")); return; }
+    w.document.write(printDoc());
+    w.document.close();
+    setTimeout(()=>{ try{w.focus(); w.print();}catch(e){} },400);
+  }else{
+    window.print();
+  }
+}
+
+function show(id,on){
+  const el=document.getElementById(id);
+  const was=el.classList.contains("hidden");
+  el.classList.toggle("hidden",!on);
+  if(on&&was){ el.classList.remove("reveal"); void el.offsetWidth; el.classList.add("reveal"); }
+}
+renderStatic();
+renderTables();
+
+// 背景影片：0.1 倍速緩慢播放；autoplay 被擋時，第一次互動再播
+(function(){
+  const v=document.querySelector(".bgvid video");
+  if(!v) return;
+  const SPEED=0.5;
+  const slow=()=>{ v.playbackRate=SPEED; };
+  const tryPlay=()=>{ slow(); v.play().then(slow).catch(()=>{}); };
+  v.addEventListener("loadedmetadata",slow);
+  v.addEventListener("play",slow);
+  tryPlay();
+  document.addEventListener("click",tryPlay,{once:true});
+  document.addEventListener("touchstart",tryPlay,{once:true});
+})();
+</script>
+</body>
+</html>
