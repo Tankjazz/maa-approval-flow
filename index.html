@@ -137,6 +137,7 @@
   #toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#1a2e24;color:#fff;font-size:15px;font-weight:700;padding:12px 24px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:99;opacity:0;pointer-events:none;transition:.25s;max-width:90vw}
   #toast.show{opacity:1}
   footer{text-align:center;color:#4b5563;font-size:12.5px;padding:40px 0 28px;text-shadow:0 1px 2px rgba(255,255,255,.9),0 0 12px rgba(255,255,255,.7)}
+  footer a{color:#15803d;font-weight:700;text-decoration:underline}
   .brand{text-shadow:0 1px 2px rgba(255,255,255,.9),0 0 12px rgba(255,255,255,.7)}
   .brand small{text-shadow:none}
   #printHead{display:none}
@@ -251,7 +252,7 @@
     </div>
   </div>
 
-  <footer><span data-t="source"></span> · v2026-07-15c</footer>
+  <footer id="siteFooter"></footer>
 </div>
 <div id="toast"></div>
 
@@ -302,7 +303,7 @@ const UI = {
   unmapped:   {zh:"以下單位在傳遞單上沒有對應欄位，請印出後手寫：", en:"No matching row on the slip for: "},
   exportFail: {zh:"匯出失敗，請重新整理頁面再試一次。", en:"Export failed — refresh the page and try again."},
   popupBlocked:{zh:"瀏覽器擋下了新視窗，請點網址列的「允許彈出視窗」再試一次。", en:"Pop-up blocked — allow pop-ups for this site and try again."},
-  source:     {zh:"資料來源：亞新工程顧問《分層負責標準》CSS011 第17版", en:"Source: MAA “Hierarchical Responsibility Standard” CSS011 Ver.17"},
+  source:     {zh:"資料來源：亞新工程顧問《分層負責標準》CSS011 第17版（程序表）／亞新工程顧問中英文官網 www2.maaconsultants.com", en:"Sources: MAA “Hierarchical Responsibility Standard” CSS011 Ver.17 / MAA official website www2.maaconsultants.com"},
   eq:         {zh:(n)=>`＝ ${n.toLocaleString()} 元（${(n/10000).toLocaleString()} 萬）`, en:(n)=>`= NT$ ${n.toLocaleString()}`}
 };
 const HERO = {
@@ -535,6 +536,9 @@ function renderStatic(){
   document.title = lang==="zh" ? "簽辦流程查詢" : "MAA Approval Flow Finder";
   renderHero();
   renderDeptSel();
+  document.getElementById("siteFooter").innerHTML = lang==="zh"
+    ? '資料來源：亞新工程顧問《分層負責標準》CSS011 第17版（程序表）・經營團隊：<a href="https://www2.maaconsultants.com/index-tw.php" target="_blank" rel="noopener">亞新官網 中文</a>／<a href="https://www2.maaconsultants.com/index.php" target="_blank" rel="noopener">English</a> · v2026-07-15d'
+    : 'Sources: MAA “Hierarchical Responsibility Standard” CSS011 Ver.17 · Management: <a href="https://www2.maaconsultants.com/index.php" target="_blank" rel="noopener">MAA official website</a>／<a href="https://www2.maaconsultants.com/index-tw.php" target="_blank" rel="noopener">中文</a> · v2026-07-15d';
   const LG=[["sign","--sign"],["approve","--approve"],["reference","--reference"],["notify","--notify"],["record","--record"],["optional","--optional"]];
   document.getElementById("legend").innerHTML = LG.map(([a,v])=>
     `<span style="background:var(${v});border-color:var(${v}-b);color:var(${v}-t)">${ACT[a][lang]}</span>`).join("");
