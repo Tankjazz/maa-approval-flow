@@ -847,34 +847,40 @@ async function exportXlsx(){
     const v=id=>document.getElementById(id).value||"";
     const wb=new ExcelJS.Workbook();
     const ws=wb.addWorksheet("公文傳遞單",{pageSetup:{paperSize:9,orientation:"portrait",fitToPage:true,fitToWidth:1,fitToHeight:1,margins:{left:.5,right:.5,top:.6,bottom:.6,header:.3,footer:.3}}});
-    const F={name:"標楷體",size:12}, FB={name:"標楷體",size:12,bold:true};
+    const KAI="標楷體";
+    const F={name:KAI,size:12}, FB={name:KAI,size:12,bold:true};
+    // 雙語 rich text：中文在上（12pt）、英文在下（7pt 斜體）
+    const stack=(zh,en,bold)=>({richText:[{font:{name:KAI,size:12,bold:!!bold},text:zh},{font:{name:KAI,size:7,italic:true},text:"\n"+en}]});
+    // 雙語 inline：中文＋英文同一行（表頭欄位）
+    const inline=(zh,en,bold)=>({richText:[{font:{name:KAI,size:12,bold:bold!==false},text:zh},{font:{name:KAI,size:7,italic:true},text:"  "+en}]});
     ws.columns=[{width:20.7},{width:6.4},{width:6.4},{width:20.7},{width:6.4},{width:6.4},{width:4.4}];
-    const H={1:24,2:24,3:24,4:24,5:24,6:24,7:21.9,37:24,38:21.9,39:21.9};
-    for(let r=1;r<=39;r++) ws.getRow(r).height=H[r]||21;
+    const H={1:24,2:24,3:24,4:24,5:24,6:24,38:30,39:21};
+    for(let r=1;r<=39;r++) ws.getRow(r).height = H[r]||(r>=7&&r<=37?27:21);
     ["A1:C1","D1:E1","F1:G1","A2:C2","D2:E2","F2:G2","A3:D3","E3:G3","A4:D4","E4:G4","A5:D5","F5:G5","A6:G6","G7:G36","A37:G37","A38:G38","A39:G39"].forEach(m=>ws.mergeCells(m));
-    const put=(addr,val,font,align)=>{const c=ws.getCell(addr);c.value=val;c.font=font||FB;c.alignment=align||{horizontal:"left",vertical:"middle"};};
-    // 表頭
+    const put=(addr,val,font,align)=>{const c=ws.getCell(addr);c.value=val;c.font=font||FB;c.alignment=align||{horizontal:"left",vertical:"middle",wrapText:true};};
+    // 表頭（寬格雙語；窄勾選框維持中文）
     const d=v("caseDate")?new Date(v("caseDate")):new Date();
     const sp=v("speedSel"), rel=v("relSel");
-    put("A1","計畫編號："+v("planNo"));
-    put("D1","☐ 已建檔"); put("F1","☐ 未建檔");
-    put("A2","傳遞速別："+(sp==="最速件"?"☑":"☐")+" 最速件");
-    put("D2",(sp==="速件"?"☑":"☐")+" 速　件");
-    put("F2",(sp==="一般"?"☑":"☐")+" 一　般");
-    put("A3","參考號碼："+v("refNo"));
-    put("E3",`日　期：${d.getFullYear()-1911}/${String(d.getMonth()+1).padStart(2,"0")}/${String(d.getDate()).padStart(2,"0")}`);
+    const noWrap={horizontal:"left",vertical:"middle"};
+    put("A1",inline("計畫編號："+v("planNo"),"Plan No."));
+    put("D1","☐ 已建檔",FB,noWrap); put("F1","☐ 未建檔",FB,noWrap);
+    put("A2",inline("傳遞速別："+(sp==="最速件"?"☑":"☐")+" 最速件","Priority"));
+    put("D2",(sp==="速件"?"☑":"☐")+" 速　件",FB,noWrap);
+    put("F2",(sp==="一般"?"☑":"☐")+" 一　般",FB,noWrap);
+    put("A3",inline("參考號碼："+v("refNo"),"Ref. No."));
+    put("E3",inline(`日　期：${d.getFullYear()-1911}/${String(d.getMonth()+1).padStart(2,"0")}/${String(d.getDate()).padStart(2,"0")}`,"Date"));
     put("A4",String(d.getFullYear()-1911));
-    put("E4","發　文：");
-    put("A5","※與合約或服務費用相關");
-    put("E5",(rel==="yes"?"☑":"☐")+" 是"); put("F5",(rel==="no"?"☑":"☐")+" 否");
-    put("A6","摘要："+v("caseName")+(v("applicant")?`　（申請人：${v("applicant")}）`:""));
-    // 本文表格：單位清單
-    const LEFT={8:"董事長",9:"副董事長",10:"代理總經理",11:"執行副總經理",12:"技術長",13:"總經理室",14:"財務部",15:"會計室",16:"數位工程發展部",17:"工程製圖科",18:"先進技術中心",19:"資訊中心",20:"林協理俊銘",21:"企業發展中心",22:"段副總紹緯",23:"總管理處",24:"稽核中心",25:"法務保險",26:"成本中心",27:"人力資源中心",28:"行政管理部",29:"庶務科",30:"文書科",31:"圖書室",34:"發　　文",35:"收　　文",36:"存　　檔"};
-    const RIGHT={8:"執行副總 毛聖生",9:"環境水務部",10:"環境永續部",11:"副總 蘇鼎鈞",12:"(運輸及土木工程部)資深協理 林松蒼",13:"軌道工程部",14:"高雄航廈專案",15:"(大地工程部)協理 周忠仁",16:"大地工程部",17:"城鄉發展部",18:"運輸及土木工程部",19:"(結構工程部)協理 呂嘉峰",20:"結構工程一部",21:"結構工程二部",22:"機電系統工程部",23:"副總 黃士彰",24:"協理 林志宏",25:"工務部",26:"塭仔圳專案",27:"捷運汐東線專案",28:"中區辦事處",29:"南區辦事處",30:"李副總大行",31:"工程管理部",32:"萬大果菜市場專案"};
+    put("E4",inline("發　文：","Dispatch"));
+    put("A5",inline("※與合約或服務費用相關","Contract / fee related",false));
+    put("E5",(rel==="yes"?"☑":"☐")+" 是",FB,noWrap); put("F5",(rel==="no"?"☑":"☐")+" 否",FB,noWrap);
+    put("A6",inline("摘要："+v("caseName")+(v("applicant")?`　（申請人：${v("applicant")}）`:""),"Summary"));
+    // 本文表格：單位清單 [中文, 英文, 是否粗體]
+    const LEFT={8:["董事長","Chairman",1],9:["副董事長","Vice Chairman",1],10:["代理總經理","Acting President",1],11:["執行副總經理","Exec. Vice President",1],12:["技術長","Chief Tech. Officer",1],13:["總經理室","President Office",0],14:["財務部","Finance Dept.",0],15:["會計室","Accounting Office",0],16:["數位工程發展部","Digital Eng. Dev. Dept.",0],17:["工程製圖科","Eng. Drafting Section",0],18:["先進技術中心","Adv. Technology Center",0],19:["資訊中心","IT Center",0],20:["協理林俊銘","VP Jiunn-Ming Lin",1],21:["企業發展中心","Corp. Development Center",0],22:["副總段紹緯","SVP Shaw-Wei Duann",1],23:["總管理處","General Admin. Group",0],24:["稽核中心","Audit Center",0],25:["法務保險","Legal & Insurance",0],26:["成本中心","Cost Center",0],27:["人力資源中心","Human Resources Center",0],28:["行政管理部","Administration Dept.",0],29:["庶務科","General Affairs Section",0],30:["文書科","Documentation Section",0],31:["圖書室","Library",0],34:["發　　文","Dispatch",1],35:["收　　文","Receipt",1],36:["存　　檔","Filing",1]};
+    const RIGHT={8:["執行副總毛聖生","EVP Sheng-Shen Mao",1],9:["環境水務部","Environ. & Water Dept.",0],10:["環境永續部","Environ. Sustain. Dept.",0],11:["副總蘇鼎鈞","SVP Ting-Chiun Su",1],12:["資深協理林松蒼","Assoc. SVP Song-Tsang Lin",1],13:["軌道工程部","Rail Eng. Dept.",0],14:["高雄航廈專案","Kaohsiung Terminal Proj.",0],15:["協理周忠仁","VP Chung-Ren Chou",1],16:["大地工程部","Geotech. Eng. Dept.",0],17:["城鄉發展部","Urban & Rural Dev. Dept.",0],18:["運輸及土木工程部","Transp. & Civil Eng. Dept.",0],19:["協理呂嘉峰","VP Chia-Feng Lu",1],20:["結構工程一部","Structural Eng. Dept. I",0],21:["結構工程二部","Structural Eng. Dept. II",0],22:["機電系統工程部","E&M Systems Eng. Dept.",0],23:["副總黃士彰","SVP Shi-Chang Huang",1],24:["協理林志宏","VP Chih-Hung Lin",1],25:["工務部","Construction Dept.",0],26:["塭仔圳專案","Wenzaizun Project",0],27:["捷運汐東線專案","Xidong MRT Line Proj.",0],28:["中區辦事處","Central Regional Office",0],29:["南區辦事處","Southern Regional Office",0],30:["副總李大行","SVP Ta-Hsing Lee",1],31:["工程管理部","Construction Mgmt. Dept.",0],32:["萬大果菜市場專案","Wanda Produce Market Proj.",0]};
     const thin={style:"thin"};
     const box={top:thin,left:thin,bottom:thin,right:thin};
-    const unitAlign={horizontal:"distributed",vertical:"middle"};
-    const ctr={horizontal:"center",vertical:"middle"};
+    const unitAlign={horizontal:"distributed",vertical:"middle",wrapText:true};
+    const ctr={horizontal:"center",vertical:"middle",wrapText:true};
     for(let r=7;r<=36;r++){
       for(let col=1;col<=7;col++){
         const c=ws.getRow(r).getCell(col);
@@ -883,13 +889,17 @@ async function exportXlsx(){
         c.alignment=(col===1||col===4)?unitAlign:ctr;
       }
     }
-    put("A7","單　　　位",FB,ctr); put("B7","傳遞",FB,ctr); put("C7","順序",FB,ctr);
-    put("D7","單　　　位",FB,ctr); put("E7","傳遞",FB,ctr); put("F7","順序",FB,ctr);
-    Object.entries(LEFT).forEach(([r,name])=>{const c=ws.getCell("A"+r);c.value=name;if(name.length>=9)c.font={name:"標楷體",size:10,bold:true};});
-    Object.entries(RIGHT).forEach(([r,name])=>{const c=ws.getCell("D"+r);c.value=name;if(name.length>=9)c.font={name:"標楷體",size:10,bold:true};});
-    // 表尾
-    put("A37","預定完成日期：　　　　年　　　月　　　日　　　時");
-    put("A38","※使用「文件審查單」請依「分層負責核准流程表」");
+    put("A7",stack("單　　　位","Unit",1),FB,ctr); put("B7",stack("傳遞","Deliver",1),FB,ctr); put("C7",stack("順序","Order",1),FB,ctr);
+    put("D7",stack("單　　　位","Unit",1),FB,ctr); put("E7",stack("傳遞","Deliver",1),FB,ctr); put("F7",stack("順序","Order",1),FB,ctr);
+    Object.entries(LEFT).forEach(([r,[zh,en,b]])=>{const c=ws.getCell("A"+r);c.value=stack(zh,en,b);c.alignment=unitAlign;});
+    Object.entries(RIGHT).forEach(([r,[zh,en,b]])=>{const c=ws.getCell("D"+r);c.value=stack(zh,en,b);c.alignment=unitAlign;});
+    // 直式警語（雙語）
+    ws.getCell("G7").value="非相關人員，請勿翻閱本公文卷宗　Confidential - do not open if not a recipient";
+    ws.getCell("G7").font={name:KAI,size:10.5,bold:true};
+    ws.getCell("G7").alignment={textRotation:"vertical",horizontal:"center",vertical:"middle",wrapText:true};
+    // 表尾（雙語）
+    put("A37",inline("預定完成日期：　　　　年　　　月　　　日　　　時","Target completion date (Y / M / D / H)"));
+    put("A38",inline("※使用「文件審查單」請依「分層負責核准流程表」","Fill in routing order per CSS011 Hierarchical Responsibility Standard.",false));
     put("A39","　(CSS011)分層負責標準填寫流程先後順序");
     // 傳遞單編號：同一單位的連續關卡（主辦＋部門主管）合併成一個號碼，之後連續往下編
     // 數字填在「傳遞」欄（順序欄留白，給收發人員用）
